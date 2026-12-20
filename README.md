@@ -1,229 +1,60 @@
 # Forex Risk Analyzer
 
-## Sistema de Análise Quantitativa para Trading Forex
+Sizes a forex position from the risk you accept per trade, then shows what spread, commission, swap and Brazilian taxes do to the result.
 
-Um sistema robusto e altamente customizável para análise quantitativa de trading forex, desenvolvido especificamente para o mercado brasileiro com cálculos precisos de impostos (IR e IOF) e custos operacionais.
+The part that sets it apart is the tax model: Brazilian income tax (IR, 15% on profit by default) and IOF (0.38% by default) are charged inside every simulated trade, so the numbers come out net of tax instead of gross.
 
-## Características Principais
+## The problem
 
-### Parâmetros Configuráveis
-- **Capital Inicial**: Valor inicial para investimento
-- **Risco por Operação**: Percentual do capital em risco (1% a 10%)
-- **Alavancagem**: Níveis de 1:30 até 1:500
-- **Win Rate**: Taxa de acerto das operações
-- **Risk:Reward Ratio**: Relação risco-retorno
-- **Custos Operacionais**: Spread, comissão, swap
-- **Impostos Brasileiros**: IR (15%) e IOF (0.38%)
+Position-size calculators usually stop at lots and margin. For a trader taxed in Brazil that leaves out two lines that change the answer, and it says nothing about what a given win rate and reward ratio produce after costs over months of trading.
 
-### Funcionalidades Avançadas
-- **Cálculo Automático de Posição**: Métodos de risco fixo, Kelly Criterion e ajuste por volatilidade
-- **Análise de Risco-Retorno**: Sharpe Ratio, Profit Factor, Maximum Drawdown
-- **Simulação de Cenários**: Comparação entre diferentes alavancagens
-- **Simulação Monte Carlo**: Análise probabilística com 100+ cenários
-- **Interface Web Interativa**: Dashboard completo com Streamlit
-- **Relatórios Detalhados**: Exportação para Excel e PDF
+## What it does
 
-## Instalação
+- Sizes positions three ways: fixed risk per trade, Kelly criterion and volatility adjustment (`position_calculator.py`).
+- Charges spread, commission, swap, IOF and IR on each trade before reporting profit or loss (`forex_analyzer.py`).
+- Simulates months of trades from the inputs you set: capital, risk per trade, leverage, win rate, reward ratio, trades per month.
+- Compares leverage levels side by side and flags settings that break its own risk limits, such as risk per trade above 5% or leverage above 100:1.
+- Reports Sharpe ratio, profit factor, maximum drawdown, expectancy and the other metrics computed in `calculate_performance_metrics`.
+- Runs as a Streamlit dashboard (`forex_dashboard.py`) and exports reports to Excel and PDF.
 
-### Pré-requisitos
-- Python 3.8 ou superior
-- pip (gerenciador de pacotes Python)
+## Stack
 
-### Instalação das Dependências
+Python · NumPy · pandas · Matplotlib · Seaborn · Streamlit · Plotly · openpyxl · ReportLab
+
+## Running it
+
 ```bash
 pip install -r requirements.txt
+python exemplo_completo.py        # worked examples, writes an Excel report
+streamlit run forex_dashboard.py  # dashboard at http://localhost:8501
 ```
 
-## Como Usar
+Or from Python:
 
-### 1. Interface Web (Recomendado)
-```bash
-streamlit run forex_dashboard.py
-```
-Acesse: http://localhost:8501
-
-### 2. Exemplos Práticos
-```bash
-python exemplo_completo.py
-```
-
-### 3. Uso Programático
 ```python
 from forex_analyzer import ForexAnalyzer, TradingParameters
 
-# Configurar parâmetros
 params = TradingParameters(
     capital_inicial=10000.0,
     porcentagem_risco=2.0,
     alavancagem=50,
     win_rate=65.0,
-    rr_ratio=1.5
+    rr_ratio=1.5,
 )
-
-# Criar analisador
-analyzer = ForexAnalyzer(params)
-
-# Executar simulação
-results = analyzer.simulate_trading_scenario(months=48)
-print(f"Retorno Total: {results['total_return']:.2f}%")
+results = ForexAnalyzer(params).simulate_trading_scenario(months=48)
+print(f"Total return: {results['total_return']:.2f}%")
 ```
 
-## Estrutura do Projeto
+Parameter names are in Portuguese, as in the code. The dashboard command is not verified here; it needs the Streamlit and Plotly packages from `requirements.txt`.
 
-```
-forex-risk-analyzer/
-├── forex_analyzer.py          # Classe principal de análise
-├── position_calculator.py     # Calculadora avançada de posições
-├── forex_dashboard.py         # Interface web Streamlit
-├── exemplo_completo.py        # Exemplos práticos
-├── requirements.txt           # Dependências
-├── README.md                  # Este arquivo
-└── docs/                      # Fórmulas, manual da planilha e validação de cenários
-```
+## About the data
 
-## Componentes Principais
+There is no market data in this repository and the simulation reads none. Each trade is drawn at random from the win rate and reward ratio you set, so the output is arithmetic on your assumptions, not a forecast and not a backtest. Tax rates are parameters with the defaults above; check the current rules before relying on them.
 
-### ForexAnalyzer
-Classe principal que gerencia:
-- Parâmetros de trading
-- Simulação de cenários
-- Cálculo de métricas de performance
-- Análise de risco
+The Portuguese manual, formulas and worked examples are in [docs/](docs/).
 
-### AdvancedPositionCalculator
-Calculadora especializada em:
-- Tamanho de posição por risco fixo
-- Critério de Kelly
-- Ajuste por volatilidade
-- Stop loss e take profit ótimos
+## License
 
-### Dashboard Streamlit
-Interface web com:
-- Entrada de parâmetros interativa
-- Visualizações gráficas em tempo real
-- Relatórios executivos
-- Exportação de dados
+MIT. See [LICENSE](LICENSE).
 
-## Métricas Calculadas
-
-### Performance
-- **ROI**: Retorno sobre investimento
-- **Sharpe Ratio**: Retorno ajustado ao risco
-- **Profit Factor**: Relação lucro/prejuízo
-- **Calmar Ratio**: Retorno/Maximum Drawdown
-- **Mathematical Expectancy**: Expectativa matemática por trade
-
-### Risco
-- **Maximum Drawdown**: Maior perda consecutiva
-- **Value at Risk (VaR)**: Valor em risco
-- **Risk-Adjusted Return**: Retorno ajustado ao risco
-- **Volatilidade**: Desvio padrão dos retornos
-
-## Visualizações
-
-### Gráficos Disponíveis
-1. **Evolução do Capital**: Bruto vs Líquido
-2. **Distribuição de Custos**: Spread, Comissão, Impostos
-3. **Comparação de Lucros**: Mensal e acumulado
-4. **Análise de Drawdown**: Períodos de perda
-5. **Cenários de Alavancagem**: Comparativo de performance
-
-## Especificidades do Brasil
-
-### Impostos
-- **Imposto de Renda**: 15% sobre lucros
-- **IOF**: 0.38% sobre operações
-- **Cálculo Automático**: Integrado nas simulações
-
-### Custos Operacionais
-- **Spread**: Diferença bid/ask
-- **Comissão**: Taxa por operação
-- **Swap**: Custo de financiamento overnight
-- **Margem**: Cálculo baseado na alavancagem
-
-## Alertas de Risco
-
-O sistema monitora automaticamente:
-- Risco total mensal > 20%
-- Alavancagem > 100:1
-- Margem líquida < 10%
-- Expectativa matemática negativa
-- Drawdown > 15% do capital
-
-## Exemplos de Uso
-
-### Trader Conservador
-```python
-params = TradingParameters(
-    capital_inicial=10000.0,
-    porcentagem_risco=1.0,  # 1% por operação
-    alavancagem=30,         # Baixa alavancagem
-    win_rate=70.0,          # Alta taxa de acerto
-    rr_ratio=1.2            # R:R conservador
-)
-```
-
-### Trader Agressivo
-```python
-params = TradingParameters(
-    capital_inicial=10000.0,
-    porcentagem_risco=5.0,  # 5% por operação
-    alavancagem=200,        # Alta alavancagem
-    win_rate=55.0,          # Menor taxa de acerto
-    rr_ratio=2.5            # R:R agressivo
-)
-```
-
-## Validação e Testes
-
-O sistema foi validado com:
-- **Cenários Históricos**: Dados reais de mercado
-- **Simulação Monte Carlo**: 100+ cenários aleatórios
-- **Stress Testing**: Condições extremas de mercado
-- **Backtesting**: Estratégias históricas
-
-## Relatórios Gerados
-
-### Excel
-- Resumo executivo
-- Dados mensais detalhados
-- Histórico de trades
-- Métricas de performance
-
-### PDF
-- Relatório profissional
-- Gráficos e análises
-- Recomendações de risco
-
-## Personalização
-
-### Adicionando Novos Pares
-```python
-class CurrencyPair(Enum):
-    EURUSD = "EURUSD"
-    GBPUSD = "GBPUSD"
-    USDJPY = "USDJPY"
-    # Adicione novos pares aqui
-```
-
-### Modificando Custos
-```python
-# Ajustar custos por broker
-params.spread_pips = 1.5      # Spread menor
-params.comissao_pct = 0.03    # Comissão reduzida
-params.swap_diario = 0.01     # Swap favorável
-```
-
-## Avisos Importantes
-
-1. **Risco de Mercado**: Trading forex envolve risco significativo
-2. **Simulação**: Resultados passados não garantem performance futura
-3. **Regulamentação**: Verifique regulamentações locais
-4. **Capital**: Nunca invista mais do que pode perder
-5. **Educação**: Sistema para análise, não aconselhamento financeiro
-
-## Licença
-
-MIT. Veja [LICENSE](LICENSE).
-
-*Esta é uma ferramenta de análise, não aconselhamento financeiro. Trading envolve risco de perda.*
+This is an analysis tool, not financial advice. Trading involves risk of loss.
