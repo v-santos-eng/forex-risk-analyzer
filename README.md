@@ -1,5 +1,7 @@
 # Forex Risk Analyzer
 
+![Python](https://img.shields.io/badge/python-3776AB?logo=python&logoColor=white) ![License](https://img.shields.io/badge/license-MIT-blue)
+
 Sizes a forex position from the risk you accept per trade, then shows what spread, commission, swap and Brazilian taxes do to the result.
 
 The part that sets it apart is the tax model: Brazilian income tax (IR, 15% on profit by default) and IOF (0.38% by default) are charged inside every simulated trade, so the numbers come out net of tax instead of gross.
